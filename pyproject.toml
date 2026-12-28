@@ -73,5 +73,5 @@ dev = [
     "safety>=3.8.1",
     "sphinx>=9.1.1",
     "sphinx-autodoc-typehints>=3.17.13",
-    "sphinx-rtd-theme>=3.0.2",
+    "sphinx-rtd-theme>=3.1.1",
 ]
