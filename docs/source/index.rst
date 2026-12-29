@@ -53,7 +53,7 @@ Asset Allocation Portfolio Management
 .. code-block:: bash
 
    # 설치
-   uv sync
+   uv sync --locked
 
    # 환경 변수 설정
    cp env.example .env

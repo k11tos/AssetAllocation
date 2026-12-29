@@ -24,7 +24,7 @@ clean:
 
 .PHONY: docs
 docs:
-	cd docs && uv run sphinx-build -b html source build
+	cd docs && uv run --locked sphinx-build -b html source build
 	@echo "📚 문서가 docs/build/ 디렉토리에 생성되었습니다."
 	@echo "📖 문서를 보려면: open docs/build/index.html"
 

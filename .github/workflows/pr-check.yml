@@ -19,19 +19,59 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
 
       - name: Syntax and import sanity check
         run: >
-          uv run python -m compileall
+          uv run --no-sync python -m compileall
           main.py cli.py config.py portfolio.py
           services strategies utils tests
 
+      - name: Import application
+        run: uv run --no-sync python -c 'import cli, main, portfolio, talib'
+
       - name: Run tests
-        run: uv run python -m pytest
+        run: uv run --no-sync python -m pytest
+
+  arm64-alpine:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the production image locally
+        run: docker build --platform linux/arm64 -t asset-allocation:pr .
+
+      - name: Verify runtime dependencies offline
+        run: |
+          docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' asset-allocation:pr
+          docker run --platform linux/arm64 --network none --rm -i asset-allocation:pr - <<'PY'
+          import os
+          import platform
+          import sys
+          import sysconfig
+          from importlib import metadata, util
+
+          import cli
+          import main
+          import numpy as np
+          import talib
+
+          print(sys.version, platform.machine(), platform.freedesktop_os_release()["PRETTY_NAME"])
+          assert platform.machine() == "aarch64"
+          assert sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 14)
+          assert not sysconfig.get_config_var("Py_GIL_DISABLED")
+          assert os.getuid() != 0
+          for name in ("numpy", "pandas", "ta-lib", "yfinance", "python-telegram-bot"):
+              print(name, metadata.version(name))
+          print("TA-Lib C library", talib.__ta_version__.decode())
+          np.testing.assert_equal(talib.SMA(np.array([1., 2., 3.]), 2)[1:], [1.5, 2.5])
+          assert util.find_spec("sphinx") is None
+          assert util.find_spec("docutils") is None
+          PY

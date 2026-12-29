@@ -1,67 +1,34 @@
-# Multi-stage build for optimized image size
-FROM python:3.12-alpine AS build
+FROM python:3.14-alpine AS build
 
-# Set working directory
 WORKDIR /py_app
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /usr/local/bin/uv
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_PYTHON_DOWNLOADS=never
 
-# Install build dependencies
-RUN apk add --no-cache \
-    gcc \
-    musl-dev \
-    libffi-dev \
-    openssl-dev \
-    wget \
-    tar \
-    make \
-    g++
-
-# Build and install TA-Lib from source
-RUN wget --timeout=30 --tries=3 https://sourceforge.net/projects/ta-lib/files/ta-lib/0.4.0/ta-lib-0.4.0-src.tar.gz/download -O ta-lib-0.4.0-src.tar.gz && \
-    tar -xzf ta-lib-0.4.0-src.tar.gz && \
-    cd ta-lib && \
-    ./configure --prefix=/usr --build="$(uname -m)-unknown-linux-gnu" && \
-    make && \
-    make install && \
-    cd .. && \
-    rm -rf ta-lib ta-lib-0.4.0-src.tar.gz
-
-# Copy project files and install Python dependencies
 COPY pyproject.toml uv.lock README.md ./
+# Install locked runtime dependencies. The TA-Lib wheel bundles the C library,
+# and Peewee is installed from its locked source distribution.
+RUN uv sync --locked --no-dev --no-install-project
+
 COPY strategies ./strategies/
 COPY services ./services/
 COPY utils ./utils/
 COPY *.py ./
-RUN pip install --no-cache-dir -e .
+# Install the editable app and its entry points after the locked dependencies.
+RUN uv pip install --python /opt/venv/bin/python --no-deps -e .
 
-# Runtime stage
-FROM python:3.12-alpine
+FROM python:3.14-alpine
 
-# Set working directory
 WORKDIR /py_app
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
-# Set environment variables
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONDONTWRITEBYTECODE=1
-
-# Install runtime dependencies only
-RUN apk add --no-cache \
-    libffi \
-    openssl \
-    && adduser -D -s /bin/sh app
-
-# Copy Python packages from build stage
-COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-
-# Copy TA-Lib shared library from build stage
-COPY --from=build /usr/lib/libta_lib.so* /usr/lib/
-
-# Copy project files
-COPY . .
-
-# Change ownership to non-root user
-RUN chown -R app:app /py_app
+RUN adduser -D -s /bin/sh app
+COPY --from=build /opt/venv /opt/venv
+COPY --chown=app:app . .
+RUN chown app:app /py_app
 USER app
 
-# Entry point and command
 ENTRYPOINT ["python"]
 CMD ["main.py"]

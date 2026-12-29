@@ -6,7 +6,7 @@
 시스템 요구사항
 ----------------
 
-- Python 3.8 이상
+- 표준 CPython 3.14
 - pip 또는 uv 패키지 매니저
 - Git (소스 코드 다운로드용)
 
@@ -67,7 +67,7 @@ uv를 사용한 설치 (권장)
 
 .. code-block:: bash
 
-   uv sync
+   uv sync --locked
 
 3. 환경 변수 설정:
 
@@ -169,7 +169,7 @@ FRED API 키
 ~~~~~~~~~~~~~~~
 
 **ImportError: No module named 'yfinance'**
-   - 의존성이 제대로 설치되지 않았습니다. `uv sync` 또는 `pip install -r requirements.txt`를 실행하세요.
+   - 의존성이 제대로 설치되지 않았습니다. `uv sync --locked` 또는 `pip install -r requirements.txt`를 실행하세요.
 
 **API 키 오류**
    - `.env` 파일이 올바른 위치에 있는지 확인하세요.

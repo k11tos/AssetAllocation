@@ -6,11 +6,12 @@ authors = [
     {name = "Asset Allocation Team", email = "team@example.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "python-telegram-bot>=22.8",
     "yfinance>=1.9.0",
     "fredapi>=0.5.2",
+    "pandas>=2.3.3,<3",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "ta-lib>=0.8.4",
@@ -39,7 +40,7 @@ package = true
 packages = ["strategies", "services", "utils"]
 [tool.black]
 line-length = 79
-target-version = ['py311']          # ← 기존 'py36'에서 업그레이드
+target-version = ["py314"]
 include = '\.pyi?$'
 extend-exclude = '''                # ← 기본 exclude에 추가로 합산
 /(
@@ -57,13 +58,13 @@ extend-exclude = '''                # ← 기본 exclude에 추가로 합산
 
 [tool.isort]
 profile = "black"
-py_version = 311                    # ← 기존 36 → 312
 multi_line_output = 3               # (black 프로필에 포함되지만 명시 유지)
 
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
     "coverage>=7.18.0",
+    "isort>=9.0.2",
     "mypy>=2.5.0",
     "pylint>=4.2.1",
     "pytest>=9.2.0",
@@ -71,7 +72,8 @@ dev = [
     "pytest-mock>=3.17.0",
     "radon>=6.0.1",
     "safety>=3.8.1",
-    "sphinx>=9.1.1",
+    "docutils>=0.23.1",
+    "sphinx>=9.2.0",
     "sphinx-autodoc-typehints>=3.17.13",
     "sphinx-rtd-theme>=3.1.1",
 ]
