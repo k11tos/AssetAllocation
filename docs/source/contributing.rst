@@ -46,7 +46,7 @@ Asset Allocation Portfolio Management 프로젝트에 기여해주셔서 감사�
 필수 요구사항
 ~~~~~~~~~~~~~
 
-- Python 3.8 이상
+- 표준 CPython 3.14
 - Git
 - uv 또는 pip
 
@@ -64,7 +64,7 @@ Asset Allocation Portfolio Management 프로젝트에 기여해주셔서 감사�
 
 .. code-block:: bash
 
-   uv sync --dev
+   uv sync --locked --group dev
    # 또는
    pip install -r requirements-dev.txt
 

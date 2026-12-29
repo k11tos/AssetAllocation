@@ -78,9 +78,9 @@ git clone <repository-url>
 cd AssetAllocation
 ```
 
-2. Install dependencies (primary local workflow via `uv` + `pyproject.toml`):
+2. Install dependencies with uv using standard CPython 3.14. The project supports the 3.14 minor release series, and uv resolves the lockfile for that range.
 ```bash
-uv sync --group dev
+uv sync --locked --group dev
 ```
 
 3. Set up environment variables:
@@ -287,7 +287,7 @@ AssetAllocation/
 
 Dependencies are managed in `pyproject.toml` and locked in `uv.lock`.
 
-- Install runtime + dev tooling with `uv sync --group dev`
+- Install runtime + dev tooling with `uv sync --locked --group dev`
 - CLI entrypoints are defined as:
   - `asset-allocation` → `main:main`
   - `asset-cli` → `cli:main`
@@ -450,13 +450,15 @@ Comprehensive documentation is available in the `docs/` directory:
 
 ### Building Documentation
 
+Build HTML from trusted repository sources only. Docutils 0.23.2 fixes CVE-2026-144963 but is still affected by CVE-2026-159622. Keep untrusted reStructuredText and LaTeX generation out of the documentation workflow. [GitHub advisory](https://github.com/advisories/GHSA-57vw-655r-pxrh)
+
 ```bash
 # Install documentation dependencies
-uv add --dev sphinx sphinx-rtd-theme sphinx-autodoc-typehints
+uv sync --locked --group dev
 
 # Build documentation
 cd docs
-uv run sphinx-build -b html source build
+uv run --locked sphinx-build -b html source build
 
 # View documentation
 open build/index.html

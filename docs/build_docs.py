@@ -26,7 +26,7 @@ def main():
         # Sphinx 문서 빌드
         print("🔨 Sphinx 문서 빌드 중...")
         subprocess.run(
-            ["uv", "run", "sphinx-build", "-b", "html", "source", "build"],
+            ["uv", "run", "--locked", "sphinx-build", "-b", "html", "source", "build"],
             check=True,
             capture_output=True,
             text=True,
